@@ -82,12 +82,28 @@ import UIKit
     }
 
     var output = Data(count: input.count + kCCBlockSizeAES128)
+    let outputCapacity = output.count
     var outputLength: size_t = 0
 
-let outputCapacity = output.count
-let status = output.withUnsafeMutableBytes { outBytes in
-    CCCrypt(..., outBytes.baseAddress, outputCapacity, &numBytesEncrypted)
-}
+    let status = key.withUnsafeBytes { keyBytes in
+      input.withUnsafeBytes { inputBytes in
+        output.withUnsafeMutableBytes { outputBytes in
+          CCCrypt(
+            CCOperation(encrypt ? kCCEncrypt : kCCDecrypt),
+            CCAlgorithm(kCCAlgorithmAES),
+            CCOptions(kCCOptionPKCS7Padding | kCCOptionECBMode),
+            keyBytes.baseAddress,
+            key.count,
+            nil,
+            inputBytes.baseAddress,
+            input.count,
+            outputBytes.baseAddress,
+            outputCapacity,
+            &outputLength
+          )
+        }
+      }
+    }
 
     guard status == kCCSuccess else {
       throw NSError(domain: "SesmaliteChatCrypto", code: Int(status))

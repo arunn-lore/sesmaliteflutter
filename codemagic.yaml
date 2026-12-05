@@ -1,17 +1,42 @@
 workflows:
+  flutter-workflow:
+    name: Flutter build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
 
-    android-workflow-id:
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        FLUTTER_BUILD_MODE: release
 
-        name: Android Sample Workflow
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "*"
+          include: true
+          source: true
 
-        # .......    
+    scripts:
+      - name: Get Flutter dependencies
+        script: flutter pub get
 
-        # .......
+      - name: Analyze
+        script: flutter analyze
 
-        # .......  
+      - name: Run tests
+        script: flutter test
 
-    ios-workflow-id:
+      - name: Build Android APK
+        script: flutter build apk --release
 
-        name: iOS Sample Workflow
+      - name: Build iOS application
+        script: flutter build ios --release --no-codesign
 
-        # ......
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+      - build/ios/ipa/*.ipa
+      - build/ios/archive/*.xcarchive

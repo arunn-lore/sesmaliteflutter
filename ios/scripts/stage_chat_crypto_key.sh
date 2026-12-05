@@ -1,14 +1,19 @@
 set -eu
 
-source_file="${SRCROOT}/../../app/src/main/java/extras/CryptoUtils.kt"
-if [ ! -f "$source_file" ]; then
-  echo "Sesmalite chat crypto source was not found: $source_file" >&2
-  exit 1
+key="${SESMALITE_GLOBAL_KEY_BASE64:-}"
+
+if [ -z "$key" ]; then
+  source_file="${SRCROOT}/../../app/src/main/java/extras/CryptoUtils.kt"
+  if [ ! -f "$source_file" ]; then
+    echo "Sesmalite chat crypto source was not found ($source_file) and SESMALITE_GLOBAL_KEY_BASE64 is not set." >&2
+    exit 1
+  fi
+
+  key="$(sed -nE 's/^[[:space:]]*private const val GLOBAL_KEY_BASE64 = "([^"]+)".*/\1/p' "$source_file")"
 fi
 
-key="$(sed -nE 's/^[[:space:]]*private const val GLOBAL_KEY_BASE64 = "([^"]+)".*/\1/p' "$source_file")"
 if [ -z "$key" ]; then
-  echo "Sesmalite chat crypto key could not be read from its shared source." >&2
+  echo "Sesmalite chat crypto key could not be read." >&2
   exit 1
 fi
 

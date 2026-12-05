@@ -5,7 +5,7 @@ workflows:
     max_build_duration: 60
 
     environment:
-      flutter: stable
+      flutter: 3.13.7
       xcode: latest
       cocoapods: default
       vars:
